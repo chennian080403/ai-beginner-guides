@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>飞书 CLI 小白说明书 · 复制提示词让 AI 自己接好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 单文件、零外网资源：小白傻瓜式说明书，手机 375px 零横向滚动 */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --red:#d92d20; --red-soft:#fdeceb;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --red:#f87171; --red-soft:#3a1c1a;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+/* 顶部 */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.free{background:var(--ok-soft);color:var(--ok);margin-left:6px}
+h1{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.22;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+
+/* 置顶红线 */
+.redline{background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:16px 18px}
+.redline-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.redline-tag{flex:0 0 auto;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:.02em}
+.redline h2{font-size:17.5px;font-weight:900;color:var(--red);margin:0;line-height:1.35}
+.redline p{margin:0 0 8px;font-size:14.5px}
+.redline p:last-child{margin-bottom:0}
+.redline b{background:#ffdfdc;color:var(--red);padding:0 4px;border-radius:3px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .redline b{background:#5a2420}}
+
+/* 卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+h2.sec{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+/* 能干啥 */
+.gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.gains{grid-template-columns:minmax(0,1fr)}}
+.gain{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.gain b{display:block;font-size:14.5px;margin-bottom:2px}
+.gain span{font-size:13.5px;color:var(--muted)}
+
+/* 准备 */
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.prep{grid-template-columns:minmax(0,1fr)}}
+.prep-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.prep-box b{display:block;font-size:14.5px;margin-bottom:3px}
+.prep-box span{font-size:13.5px;color:var(--muted)}
+.prep-box.warn{border-color:var(--red);background:var(--red-soft)}
+.prep-box.warn b{color:var(--red)}
+
+/* 提示词气泡 */
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* 步骤 */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.step-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.step-title{flex:1;min-width:0}
+.step-title h3{margin:0 0 2px;font-size:16px}
+.who-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-top:2px}
+.who-tag.ai{background:var(--accent-soft);color:var(--accent)}
+.who-tag.you{background:var(--orange-soft);color:var(--orange)}
+
+/* 验收 */
+.expect{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+
+/* 卡住了 */
+.troubles{display:grid;gap:12px}
+.t-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px}
+.t-item b{display:block;font-size:15px;margin-bottom:4px}
+.t-item p{font-size:14px;color:var(--muted);margin:0}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">小白 60% 够用版</span>
+    <span class="badge free">飞书官方工具 · 复制即用</span>
+    <h1>飞书 CLI 傻瓜式说明书</h1>
+    <p class="lede">不用学命令、不用写代码。接好飞书官方的命令行工具后，你只要对 AI 说一句话，它就能自己去翻你的飞书群消息、云文档、多维表格和会议逐字稿，整理好给你。</p>
+    <div class="goal-bar"><b>一句话：</b>你把下面那条提示词丢给 AI → 你扫码授权一次 → 以后张嘴让 AI 去飞书里帮你找东西。</div>
+  </header>
+
+  <section class="redline">
+    <div class="redline-top">
+      <span class="redline-tag">最重要 · 必须先看</span>
+      <h2>飞书一定要用手机号注册登录，千万不要用豆包登录</h2>
+    </div>
+    <p>用豆包登录的飞书，<b>很多权限直接缺掉</b>，拿不到「满血飞书」：拉群消息、读文档、取会议逐字稿都会失败或者只拿到一半。</p>
+    <p>还没注册 / 刚注册的，请直接走<b>手机号注册登录</b>；已经用豆包登过的，换手机号重新登录一次再往下做。</p>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">一、这是什么？接好你能得到什么</h2>
+    <p>飞书官方出了一个命令行工具，作用是把飞书里你本来要一条条手动复制的东西，变成 AI 一句话就能取回来的数据。这个包就是教你把这条线接通的，全程只有一次扫码需要你动手。</p>
+    <div class="gains" style="margin-top:12px">
+      <div class="gain">
+        <b>拉群消息，不用再截图</b>
+        <span>「帮我拉一下 XX 群今天的消息」，AI 直接把聊天记录按时间整理给你。</span>
+      </div>
+      <div class="gain">
+        <b>下载群里的文件和录屏</b>
+        <span>群里发的视频、附件，AI 自己下下来，还能顺手抽帧看画面。</span>
+      </div>
+      <div class="gain">
+        <b>读云文档 / 多维表格</b>
+        <span>丢一个飞书链接，AI 读正文、读表格数据，帮你看板整理、批量建表。</span>
+      </div>
+      <div class="gain">
+        <b>取会议逐字稿</b>
+        <span>开完会不用听回放，AI 把会议文档和逐字稿拉回来，总结成要点。</span>
+      </div>
+    </div>
+    <div class="expect" style="margin-top:14px"><b>做完最终效果：</b>你对 AI 说「帮我看看 XX 群今天在聊什么」，它直接给结果，不再需要你手动翻手机。</div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">二、动手前准备 3 样东西</h2>
+    <div class="prep">
+      <div class="prep-box warn">
+        <b>1. 飞书账号（手机号登录）</b>
+        <span>必须手机号注册登录，<b>别用豆包登录</b>，否则缺权限用不到满血飞书。</span>
+      </div>
+      <div class="prep-box">
+        <b>2. 一个能跑命令的 AI</b>
+        <span>Codex、WorkBuddy、Pi、Claude Code 都行，能装东西、能跑命令的那种。</span>
+      </div>
+      <div class="prep-box">
+        <b>3. 电脑能上网 + 手机在手边</b>
+        <span>装工具和授权都在这台电脑上做，扫码那步要用手机飞书确认一次。</span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px">不用提前自己装任何东西，也不用会敲命令——装和检查全交给 AI，你只负责扫码和点头。</p>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">三、复制这一段发给你的 AI（唯一必做的一步）</h2>
+    <p class="muted">同目录里的 2 号文档是同一份内容的长版，两个都可以。AI 会自己装、自己测、自己排错；你只要在它停下来的时候配合一下。</p>
+    <div class="prompt-box" style="margin-top:10px">
+      <div class="prompt-top">
+        <span class="prompt-lbl">安装授权提示词 · 复制给 AI</span>
+        <button class="copy-btn" type="button">复制提示词</button>
+      </div>
+      <div class="prompt-txt">帮我在我的电脑上装好并配置飞书官方命令行工具 lark-cli，全程你来动手，我只负责扫码和确认。
+
+请按这个顺序做：
+1. 先检查我的电脑有没有 Node.js / npm，没有就帮我装好；再检查 lark-cli 有没有装，没装就按官方最新方式装上。
+2. 装之前先提醒我一条红线：飞书必须用手机号注册登录，千万不要用豆包登录，用豆包登录会缺很多权限、拿不到满血飞书。如果我不是手机号登录的，先让我去换。
+3. 引导我做一次飞书授权登录：走官方扫码 / OAuth，不要让我把密码告诉你。需要我在浏览器里点授权或扫码时，停下来等我说「好了」再继续。
+4. 登录完成后，用一条只读命令做冒烟测试（比如看当前登录状态、或列出我最近的群聊），把结果告诉我。
+5. 最后把这 4 条约定记住，以后都按这个来：
+   - 我的飞书是手机号登录的，不要建议我用豆包登录；
+   - 拉群消息先找到群对应的 chat_id，再拉取内容；
+   - 拉回来的时间受本机时区影响，换算北京时间要主动核对时区偏差；
+   - 发消息、改文档这类会动到别人看到的操作，先把草稿给我看、等我确认再发。</div>
+    </div>
+    <div class="expect" style="margin-top:12px"><b>做完应该看到：</b>AI 回复「已装好 + 登录正常 + 列出你的群」，说明这条线已经通了。</div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">四、AI 会在哪几步停下来等你</h2>
+    <div class="steps">
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">1</span>
+          <div class="step-title">
+            <h3>弹浏览器让你扫码 / 点「授权登录」</h3>
+            <span class="who-tag you">需要你本人动手</span>
+          </div>
+        </div>
+        <p class="muted">AI 会打开一个飞书登录页，你用手机飞书扫一下码，或者在页面上点同意授权。这一步没法替你点，也不要给它密码。</p>
+        <div class="expect"><b>你要做的：</b>扫码 / 点同意 → 跟 AI 说「好了」→ 它继续往下走。</div>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">2</span>
+          <div class="step-title">
+            <h3>第一次要读某个群 / 某份文档时，让你确认「就是这个吗」</h3>
+            <span class="who-tag you">防止拉错群</span>
+          </div>
+        </div>
+        <p class="muted">飞书里可能有同名的群或文档，AI 会先把找到的候选列给你，等你点头再拉。</p>
+        <div class="expect"><b>你要做的：</b>挑一个说「对，就这个」。</div>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">3</span>
+          <div class="step-title">
+            <h3>要发消息 / 改文档前，先给你看草稿等你确认</h3>
+            <span class="who-tag you">防误发红线</span>
+          </div>
+        </div>
+        <p class="muted">发到群里、写进文档这类别人能看见的操作，AI 一定先把内容给你看，你同意才发。如果它没问就直接发了，马上叫停它。</p>
+        <div class="expect"><b>你要做的：</b>看草稿 → 回「发」或「改一下再说」。</div>
+      </article>
+
+    </div>
+    <p class="muted" style="margin-top:12px">除了这 3 处，其余全程不用你管，AI 会自己装、自己测、自己排错。</p>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">五、卡住了怎么办（真实踩过的 3 个坑）</h2>
+    <div class="troubles">
+
+      <div class="t-item">
+        <b>坑 1：装好了但很多功能报「没有权限」——大概是用豆包登录的</b>
+        <p>立刻停下，换成手机号注册登录的飞书账号重新授权一次。豆包登录的账号权限天生就缺，怎么修都不对，换账号是最快的解法。换完让 AI 重新跑一遍冒烟测试。</p>
+      </div>
+
+      <div class="t-item">
+        <b>坑 2：拉回来的时间跟北京时间对不上，差好几个小时</b>
+        <p>这是时区问题：工具按你这台电脑的时区显示时间，电脑是美西时区就会差 16 小时。对时间最靠谱的办法是拿录屏或文件名里的时间戳当锚点，让 AI 校准后再换算北京时间。</p>
+      </div>
+
+      <div class="t-item">
+        <b>坑 3：明明是参会人，网页版却看不到会议录制和逐字稿</b>
+        <p>网页版经常不给参会者看。这种情况直接让 AI 用刚接好的命令行工具去取文档和逐字稿（配合腾讯会议那侧的工具一起），通常就能拿到；还是不行就把会议链接和会议时间发给它，让它换路径查。</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="foot">
+    飞书 CLI 为飞书官方工具 · 本说明书主打「小白复制一条提示词，拿 60% 效果」<br>
+    只教只读查询与经你确认后的发送，任何写操作都要你点头
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt = btn.closest('.prompt-box').querySelector('.prompt-txt').textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制提示词';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

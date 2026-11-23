@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenCLI 小白说明书 · 复制提示词就能用</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 单文件、零外网资源：小白傻瓜式说明书，手机 375px 零横向滚动 */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+/* 顶部 */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.free{background:var(--ok-soft);color:var(--ok);margin-left:6px}
+h1{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.22;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+
+/* 卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+/* 原理 */
+.principles{display:grid;gap:10px}
+.p-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.p-item b{display:block;font-size:15px;margin-bottom:2px}
+.p-item span{font-size:14px;color:var(--muted)}
+
+/* 准备 */
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.prep{grid-template-columns:minmax(0,1fr)}}
+.prep-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.prep-box b{display:block;font-size:14.5px;margin-bottom:3px}
+.prep-box span{font-size:13.5px;color:var(--muted)}
+
+/* 步骤 */
+.steps{display:flex;flex-direction:column;gap:16px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.step-head{display:flex;align-items:flex-start;gap:10px}
+.num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.step-title{flex:1;min-width:0}
+.step-title h3{margin:0 0 2px;font-size:17px}
+.who-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-top:2px}
+.who-tag.ai{background:var(--accent-soft);color:var(--accent)}
+.who-tag.you{background:var(--orange-soft);color:var(--orange)}
+
+/* 提示词气泡 */
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* 折叠兜底 */
+details.fallback{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+details.fallback summary{cursor:pointer;font-weight:700;color:var(--orange);list-style:none}
+details.fallback summary::-webkit-details-marker{display:none}
+details.fallback .fb-body{margin-top:8px;color:var(--muted);line-height:1.65}
+
+/* 示意图 */
+.illus{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:12px}
+.illus-cap{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.illus svg{display:block;width:100%;height:auto;max-width:100%}
+
+/* 验收 */
+.expect{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+
+/* 场景 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{font-family:var(--f-body);font-size:13.5px;font-weight:600;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scenes{display:grid;gap:14px}
+.scene{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.scene[hidden]{display:none}
+.scene-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.scene-top h3{margin:0;font-size:16px}
+.pill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px}
+.pill.daily{background:var(--accent-soft);color:var(--accent)}
+.pill.content{background:var(--orange-soft);color:var(--orange)}
+.pill.free{background:var(--ok-soft);color:var(--ok)}
+.scene-desc{font-size:14px;color:var(--muted);margin:0 0 10px}
+
+/* 卡住了 */
+.troubles{display:grid;gap:12px}
+.t-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px}
+.t-item b{display:block;font-size:15px;margin-bottom:4px}
+.t-item p{font-size:14px;color:var(--muted);margin:0 0 8px}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">小白 60% 够用版</span>
+    <span class="badge free">完全开源免费 · 复制即用</span>
+    <h1>OpenCLI 傻瓜式说明书</h1>
+    <p class="lede">不用学写代码、不用装一堆花哨东西。用一条提示词让你的 AI 装好它，再借你电脑上登好的 Chrome 浏览器，就能帮你读文章、看视频总结、比二手价、找爆款、扒评论。</p>
+    <div class="goal-bar"><b>主流程一句话：</b>让 AI 自己去装命令行和 Skill → 你在 Chrome 装好插件 → 复制内置提示词就能拿 60% 效果。</div>
+  </header>
+
+  <section class="card">
+    <h2>一、先懂 2 件事（原理）</h2>
+    <div class="principles">
+      <div class="p-item">
+        <b>1. 为什么 AI 平时进不去很多网站？</b>
+        <span>公众号、小红书、B站字幕、闲鱼这些地方要么要登录、要么挡普通爬虫，AI 自带的联网搜不到里面去。</span>
+      </div>
+      <div class="p-item">
+        <b>2. OpenCLI 怎么解决？</b>
+        <span>它在你电脑和 Chrome 浏览器之间搭了一座桥：AI 知道怎么发指令，浏览器用你平时登好的账号去拿内容，拿回来整理给你。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、动手前准备 3 样东西</h2>
+    <div class="prep">
+      <div class="prep-box">
+        <b>1. 一台电脑</b>
+        <span>Mac 或 Windows 都可以。</span>
+      </div>
+      <div class="prep-box">
+        <b>2. Chrome 浏览器</b>
+        <span>谷歌浏览器，平时正常开着就行。</span>
+      </div>
+      <div class="prep-box">
+        <b>3. 一个能跑命令的 AI</b>
+        <span>比如 Claude Code、Cursor、Codex、WorkBuddy、Pi 等（直接把整个包发给 AI 说「照着 2 号文档做」也行）。</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin:0 0 12px 2px">三、4 步装通（AI 装本体，你点两下插件）</h2>
+    <div class="steps">
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">1</span>
+          <div class="step-title">
+            <h3>把这句话发给 AI，让它装好引擎和 2 个核心 Skill</h3>
+            <span class="who-tag ai">复制给 AI 做</span>
+          </div>
+        </div>
+        <p class="muted">不需要全装一堆开发用技能，只装「查命令」和「控网页」这 2 个小白最实用的就行。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P1 安装</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">帮我装一下 OpenCLI：检查 Node.js 到 20.18 以上，用 npm 全局装 @jackwener/opencli，再只装 opencli-usage 和 opencli-browser 这两个 skill 给自己用。装完告诉我怎么在 Chrome 装扩展。</div>
+        </div>
+        <details class="fallback">
+          <summary>▸ 兜底：如果电脑死活装不上 Node.js 怎么办？点我看</summary>
+          <div class="fb-body">如果 Windows 环境变量一直报错装不上，可以去官网 <code>opencli.info/download</code> 下载 <b>OpenCLIApp 桌面端</b>装好打开一次作为兜底（能跑命令行的话优先用上面的命令行版，别两套混装）。</div>
+        </details>
+        <div class="expect"><b>做完应该看到：</b>AI 回复「OpenCLI 和 2 个 skill 已装好」，停下来等你在浏览器点一下。</div>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">2</span>
+          <div class="step-title">
+            <h3>在 Chrome 里装上「OpenCLI」扩展插件</h3>
+            <span class="who-tag you">需要你亲自点 2 下</span>
+          </div>
+        </div>
+        <p style="font-size:14.5px">打开 Chrome 应用商店，搜索 <b>OpenCLI</b>，点「添加至 Chrome」，再点右上角拼图图标把它固定出来。</p>
+        <details class="fallback">
+          <summary>▸ 打不开 Chrome 应用商店？点我看免商店离线装法</summary>
+          <div class="fb-body">
+            ① 对你的 AI 说「去 <code>github.com/jackwener/opencli/releases</code> 下载最新的 OpenCLI 扩展，解压好，告诉我文件夹在哪」；<br>
+            ② Chrome 地址栏输入 <code>chrome://extensions</code> 回车；<br>
+            ③ 打开右上角「开发者模式」→ 点左上角「加载已解压的扩展程序」→ 选中 AI 告诉你的那个文件夹即可。
+          </div>
+        </details>
+        <div class="illus">
+          <div class="illus-cap"><span>示意图（待补真实界面截图 + 橙框标记）</span><span>右上角扩展区</span></div>
+          <svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chrome 右上角安装并固定 OpenCLI 扩展的示意图">
+            <rect x="2" y="2" width="636" height="116" rx="10" fill="#ffffff" stroke="#dde4eb"/>
+            <rect x="2" y="2" width="636" height="38" rx="10" fill="#eef3f7"/>
+            <rect x="16" y="10" width="350" height="22" rx="11" fill="#ffffff" stroke="#dde4eb"/>
+            <text x="30" y="25" font-size="12" fill="#5a6875">Chrome 应用商店搜 OpenCLI  或  chrome://extensions</text>
+            <rect x="498" y="8" width="32" height="26" rx="6" fill="#fff1e8" stroke="#ea580c" stroke-width="2"/>
+            <text x="514" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="#ea580c">CLI</text>
+            <circle cx="536" cy="11" r="9" fill="#ea580c"/>
+            <text x="536" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">2</text>
+            <rect x="550" y="8" width="34" height="26" rx="6" fill="#ffffff" stroke="#dde4eb"/>
+            <text x="567" y="25" text-anchor="middle" font-size="12" fill="#5a6875">拼图</text>
+            <text x="20" y="68" font-size="13.5" fill="#17212b" font-weight="700">扩展装好后，跟 AI 说一声「装好了」</text>
+            <text x="20" y="90" font-size="12" fill="#5a6875">提示：平时用的时候 Chrome 浏览器开在后台就行，不用一直盯着它</text>
+          </svg>
+        </div>
+        <div class="expect"><b>做完应该看到：</b>Chrome 右上角出现 OpenCLI 图标，准备下一步验收。</div>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">3</span>
+          <div class="step-title">
+            <h3>让 AI 检查连通，顺便拉一次今天的热榜试试</h3>
+            <span class="who-tag ai">复制给 AI 做</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P2 验收</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">跑一下 opencli doctor 看浏览器连上没有；没问题就用 opencli 查一下今天的知乎热榜前 5 条发给我。</div>
+        </div>
+        <div class="expect"><b>做完应该看到：</b>AI 告诉你连接正常，并直接列出今天知乎热榜前 5 条。到这里，最核心的 60% 能力已经跑通！</div>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="num">4</span>
+          <div class="step-title">
+            <h3>想查小红书 / 抖音 / 闲鱼？复制这句，在末尾填你想查啥</h3>
+            <span class="who-tag you">按需扫码 · 末尾自己填</span>
+          </div>
+        </div>
+        <p class="muted">查热榜、看 B站、下公开文章都不用登录；如果想查小红书或抖音，复制下面这句，直接在<b>「我想要查：」</b>后面写上你要找的内容发给 AI，没登录它会自动让你扫码。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P3 小红书 / 抖音（末尾自己填）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli 帮我查小红书或抖音（如果还没登录，先打开登录窗口等我扫码，登好后接着查）。我想要查：</div>
+        </div>
+        <div class="expect"><b>做完应该看到：</b>没登录时弹出扫码窗，你用手机扫完后，AI 会直接按你在「我想要查：」后面填的内容把结果整理给你。</div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四、拿来就能用：5 套高频内置提示词（日常 + 做内容）</h2>
+    <p class="muted">复制下面的话发给 AI，把括号里的内容换成你自己的就行。不用记任何命令。</p>
+
+    <div class="filters" role="group" aria-label="按用途筛选">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">全部 5 个</button>
+      <button class="chip" type="button" data-f="daily" aria-pressed="false">日常效率（看文章/视频/比价）</button>
+      <button class="chip" type="button" data-f="content" aria-pressed="false">做内容（找爆款/扒评论）</button>
+    </div>
+
+    <div class="scenes">
+
+      <article class="scene" data-t="daily">
+        <div class="scene-top">
+          <h3>场景 1：把公众号 / 知乎文章直接变成笔记</h3>
+          <span class="pill daily">日常效率</span>
+          <span class="pill free">免登录</span>
+        </div>
+        <p class="scene-desc">长文章懒得从头看到尾，直接丢链接让 AI 抓干净正文总结好。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P4 读文章</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli 把这篇文章抓下来整理成要点笔记：（贴公众号或知乎链接）</div>
+        </div>
+      </article>
+
+      <article class="scene" data-t="daily">
+        <div class="scene-top">
+          <h3>场景 2：长视频 5 秒变文字重点</h3>
+          <span class="pill daily">日常效率</span>
+          <span class="pill free">免登录</span>
+        </div>
+        <p class="scene-desc">半小时的 B站或 YouTube 教程，先拿字幕/总结看一遍，值不值得看一眼就知道。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P5 看视频重点</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli 拿这个视频的字幕或 AI 总结，帮我总结成几条重点：（贴 B站或 YouTube 链接）</div>
+        </div>
+      </article>
+
+      <article class="scene" data-t="daily">
+        <div class="scene-top">
+          <h3>场景 3：闲鱼查真实二手价 / Boss 筛岗位</h3>
+          <span class="pill daily">日常效率</span>
+        </div>
+        <p class="scene-desc">买二手怕被引流低价骗、找工作懒得一页页翻，直接让 AI 拉回来算区间、列成表（需扫码登录）。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P6 查价/列清单</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli 在闲鱼搜「Mac mini M4」，去掉低价引流的，帮我算个真实二手价区间。</div>
+        </div>
+      </article>
+
+      <article class="scene" data-t="content">
+        <div class="scene-top">
+          <h3>场景 4：找同赛道爆款 + 扒评论区痛点</h3>
+          <span class="pill content">做内容</span>
+          <span class="pill free">B站免登录</span>
+        </div>
+        <p class="scene-desc">做自媒体找选题最直接的用法：看大家都在收藏什么、评论区在问什么。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P7 找爆款+扒评论</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli 在 B站搜「（行业词）」前 20 条，按收藏数排；再把第一名的评论区抓下来，总结大家最常问什么。</div>
+        </div>
+      </article>
+
+      <article class="scene" data-t="daily content">
+        <div class="scene-top">
+          <h3>场景 5：没现成命令的网页，让 AI 后台打开看/点</h3>
+          <span class="pill daily">万能兜底</span>
+        </div>
+        <p class="scene-desc">只要安装了 <code>opencli-browser</code>，哪怕不在那 170 个内置网站里，AI 也能自己在后台开网页读取或点击。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P8 万能看网页</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">用 opencli browser 在后台窗口打开这个网页，读完正文整理给我（如果需要点某个按钮先问我再点）：（贴网址）</div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>五、卡住了怎么办（最常见的 3 个问题）</h2>
+    <div class="troubles">
+      <div class="t-item">
+        <b>卡点 1：连不上浏览器 / 电脑死活装不上 Node.js</b>
+        <p>先确认 Chrome 开着，点一下右上角 OpenCLI 扩展图标再试。还是不行或环境装不上，复制下面这句让 AI 查或切桌面端兜底：</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">内置提示词 · P9 排错兜底</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我的 OpenCLI 连不上了，帮我跑 opencli doctor -v 查一下原因；要是我的电脑死活装不上 Node.js，再教我怎么用 OpenCLI 桌面端兜底。</div>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <b>卡点 2：提示「需要登录 / AUTH_REQUIRED」</b>
+        <p>说明对应网站的登录过期了，让 AI 拉起扫码窗再扫一次就行（建议用小号，一次拉 20 条左右即可，别刷太快）。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">帮我打开刚才报错那个网站的登录窗口，等我扫码后再接着做刚才的任务。</div>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <b>卡点 3：AI 跑的时候浏览器窗口老跳到面前挡事</b>
+        <p>跟 AI 说一声让它默认走后台模式就行。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">以后跑 opencli 默认加上 --window background 走后台，别把浏览器窗口弹到最前面。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    OpenCLI 为开源项目（github.com/jackwener/opencli） · 本说明书主打「小白复制提示词拿 60% 效果」
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt = btn.closest('.prompt-box').querySelector('.prompt-txt').textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制提示词';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+
+  var chips = document.querySelectorAll('.chip');
+  var scenes = document.querySelectorAll('.scene');
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var f = chip.getAttribute('data-f');
+      chips.forEach(function(c){ c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      scenes.forEach(function(s){
+        var tags = s.getAttribute('data-t').split(' ');
+        s.hidden = !(f === 'all' || tags.indexOf(f) > -1);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

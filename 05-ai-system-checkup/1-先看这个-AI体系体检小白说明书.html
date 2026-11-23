@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 体系体检 · 小白说明书</title>
+<style>
+/* 单文件、零外网资源：手机 375px 零横向滚动 */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --silver:#4b6172; --silver-soft:#e9eef2;
+  --gold:#8a5a00; --gold-soft:#fdf0d8;
+  --diamond:#0d5f8a; --diamond-soft:#e2f1fa;
+  --xian:#5b3fa8; --xian-soft:#eee9fa;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934;
+  --silver:#b6c6d3; --silver-soft:#1e2a34;
+  --gold:#f0c26a; --gold-soft:#33260f;
+  --diamond:#71c7ef; --diamond-soft:#102a3a;
+  --xian:#b9a6f0; --xian-soft:#221a35;
+  color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+/* 顶部 */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin:0 6px 4px 0}
+.badge.free{background:var(--ok-soft);color:var(--ok)}
+h1{font-size:clamp(23px,6vw,33px);font-weight:900;line-height:1.24;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+
+/* 卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px;overflow-wrap:break-word}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+/* 三条线 + 总评 */
+.lines{display:grid;gap:10px}
+.line{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px}
+.line.s{border-left-color:var(--silver)}
+.line.g{border-left-color:var(--gold)}
+.line.d{border-left-color:var(--diamond)}
+.line.x{border-left-color:var(--xian)}
+.line b{display:block;font-size:15px;margin-bottom:2px}
+.line span{font-size:14px;color:var(--muted)}
+.effect{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--ok-soft);color:var(--ok);font-size:14px;font-weight:600}
+
+/* 4 份提示词 */
+.rows{display:grid;gap:12px}
+.row{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.row-head h3{margin:0;font-size:16px}
+.tier{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:6px;white-space:nowrap}
+.tier.s{background:var(--silver-soft);color:var(--silver)}
+.tier.g{background:var(--gold-soft);color:var(--gold)}
+.tier.d{background:var(--diamond-soft);color:var(--diamond)}
+.tier.x{background:var(--xian-soft);color:var(--xian)}
+.row-file{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.row-file code{font-size:12px}
+.row-desc{font-size:14px;margin:0 0 10px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lv{font-size:12px;line-height:1.5;padding:2px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.row-out{font-size:13.5px;color:var(--ok);background:var(--ok-soft);border-radius:8px;padding:8px 10px}
+.row-note{font-size:13px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* 打分规则 */
+.rules{display:grid;gap:8px;font-size:14px}
+.rule{display:flex;gap:8px;align-items:flex-start}
+.rule i{flex:0 0 auto;font-style:normal;font-weight:800;color:var(--orange)}
+
+/* 提示词气泡 */
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:break-word;color:var(--ink)}
+
+/* 问答 */
+.qa{display:grid;gap:10px}
+.q-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.q-item b{display:block;font-size:14.5px;margin-bottom:4px}
+.q-item p{font-size:13.5px;color:var(--muted);margin:0}
+
+/* 卡住了 */
+.troubles{display:grid;gap:12px}
+.t-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px}
+.t-item b{display:block;font-size:15px;margin-bottom:4px}
+.t-item p{font-size:14px;color:var(--muted);margin:0 0 8px}
+
+.illus{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.illus-cap{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.illus svg{display:block;width:100%;height:auto;max-width:100%}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">小白说明书</span>
+    <span class="badge free">全程只读 · 不碰你的文件</span>
+    <span class="badge">10 分钟出结果</span>
+    <h1>让 AI 查你自己的电脑，<br>看你的 AI 到底练到哪一段</h1>
+    <p class="lede">包里是 4 份写好的提示词。复制一段，发给你电脑上的 AI，它会自己去翻一遍你的电脑：攒下了什么、它自己能干多少、能不能帮你进钱，最后算出你在 AI 修仙路上第几境、卡在哪、下一步先做哪 3 件事。</p>
+    <div class="goal-bar"><b>你只需要做一件事：</b>复制提示词 → 发给能读文件、能跑命令的 AI → 等它查完，看报告。</div>
+  </header>
+
+  <section class="card">
+    <h2>一、这是什么，测完你能看到什么</h2>
+    <p class="muted">它不问你「感觉用得熟不熟」，只问你电脑里有没有真东西。四条线合起来看，你现在的 AI 水平就清楚了。</p>
+    <div class="lines">
+      <div class="line s">
+        <b>🥈 白银线 · 知识库：你攒下了什么</b>
+        <span>AI 工具、自己写的技能和脚本、笔记库、索引、语义搜索，有没有被你变成能用的东西。</span>
+      </div>
+      <div class="line g">
+        <b>🥇 黄金线 · Agent 体系：你不在时 AI 能干多少</b>
+        <span>规矩写没写下来、活有没有派出去、技能成不成库、出错和额度用完之后能不能自己接着跑。</span>
+      </div>
+      <div class="line d">
+        <b>💎 钻石线 · 变现闭环：哪几环不用你亲手做</b>
+        <span>卖什么、怎么交付、内容有没有持续产、获客成交数据回收是不是自动，整圈能不能自己转起来。</span>
+      </div>
+      <div class="line x">
+        <b>🏔 修仙十三境 · 总评：三条线合成一个境界</b>
+        <span>把三档分数合起来，再加「多模态协同」「领域影响力」两项考点，排出炼气到道祖的第几境，给你一张能截图的境界卡。</span>
+      </div>
+    </div>
+    <div class="effect">测完你会拿到：现在在第几级（Lx.x / 第几境）+ 一张写着证据的表 + 卡在哪一级 + 升上去最该先做的 3 件事。</div>
+  </section>
+
+  <section class="card">
+    <h2>二、包里 4 份提示词，各测什么</h2>
+    <p class="muted">1 号是本说明书，不用发。真正发出去测的是 2～5 号，一次只发一份，测完再换下一份。</p>
+    <div class="rows">
+
+      <article class="row">
+        <div class="row-head">
+          <span class="tier s">2 号 · 白银档</span>
+          <h3>知识库线：你攒下了什么</h3>
+        </div>
+        <p class="row-file"><code>2-发给你的AI-白银档体检提示词.md</code></p>
+        <p class="row-desc">查你电脑里的 AI 工具、自建技能和脚本、笔记库、索引文件、语义搜索，以及这些东西有没有变成产品、内容或服务。</p>
+        <div class="levels">
+          <span class="lv">L1 会和 AI 聊</span>
+          <span class="lv">L2 让 AI 上手干活</span>
+          <span class="lv">L3 沉淀成自己的工具</span>
+          <span class="lv">L4 知识有固定的家</span>
+          <span class="lv">L5 一个入口找得到</span>
+          <span class="lv">L6 按意思搜资料</span>
+          <span class="lv">L7 知识自动赚钱</span>
+        </div>
+        <div class="row-out"><b>最适合先测这一份</b>，大多数人卡在 L3～L5，一测就知道差在哪。</div>
+        <p class="row-note">这 7 层框架出自知识博主姜胡说讲的「AI 知识库 7 层」；这份提示词把 7 层改成了让 AI 自己查电脑、自己打分、每级都要拿出证据的版本。</p>
+      </article>
+
+      <article class="row">
+        <div class="row-head">
+          <span class="tier g">3 号 · 黄金档</span>
+          <h3>Agent 体系线：你不在的时候 AI 能干多少</h3>
+        </div>
+        <p class="row-file"><code>3-发给你的AI-黄金档体检提示词.md</code></p>
+        <p class="row-desc">不看知识库攒了多少，只看你有几种能干活的 AI、有没有把规矩写成文件、杂活有没有派出去、技能有没有成库、有没有脚本管着它、有没有定时任务在没人时干活、出错能不能自己恢复。</p>
+        <div class="levels">
+          <span class="lv">L1 多工具在手</span>
+          <span class="lv">L2 规矩成文</span>
+          <span class="lv">L3 分工派活</span>
+          <span class="lv">L4 技能成库</span>
+          <span class="lv">L5 脚本兜底</span>
+          <span class="lv">L6 无人值守</span>
+          <span class="lv">L7 自愈续航</span>
+        </div>
+        <div class="row-out">测完知道你的 AI 是「你推一下它动一下」，还是能自己接着干。</div>
+        <p class="row-note">白银和黄金建议分开测。AI 一次查太多容易糊弄，分开测分数和卡点都更准。</p>
+      </article>
+
+      <article class="row">
+        <div class="row-head">
+          <span class="tier d">4 号 · 钻石档</span>
+          <h3>变现闭环线：获客、成交、交付哪几环不用你出手</h3>
+        </div>
+        <p class="row-file"><code>4-发给你的AI-钻石档体检提示词.md</code></p>
+        <p class="row-desc">查你有没有能卖的东西、交付能不能一键打包给买家、内容有没有在持续产、获客和成交是不是自动的、有没有客户和订单台账、成交结果会不会变成新内容。</p>
+        <div class="levels">
+          <span class="lv">L1 有东西可卖</span>
+          <span class="lv">L2 交付成包</span>
+          <span class="lv">L3 内容量产</span>
+          <span class="lv">L4 获客自动</span>
+          <span class="lv">L5 成交自动</span>
+          <span class="lv">L6 数据回流</span>
+          <span class="lv">L7 自转飞轮</span>
+        </div>
+        <div class="row-out">这一档问的是「哪几环还得你亲手做」，不是让你报流水。</div>
+        <p class="row-note">很多证据在云服务器和平台后台上，你电脑里查不到，它会直接问你；你答的部分会单独标「自报」，和它查到的分开写。</p>
+      </article>
+
+      <article class="row">
+        <div class="row-head">
+          <span class="tier x">5 号 · 修仙十三境</span>
+          <h3>总评：三条线合成一个境界</h3>
+        </div>
+        <p class="row-file"><code>5-发给你的AI-修仙十三境总评提示词.md</code></p>
+        <p class="row-desc">把白银、黄金、钻石三线一起查一遍，再加两项三档没测的考点（多模态协同、领域影响力），按境界表算你到第几境，前面放一张方便截图的境界卡。</p>
+        <div class="levels">
+          <span class="lv">L1 炼气</span>
+          <span class="lv">L2 筑基</span>
+          <span class="lv">L3 结丹</span>
+          <span class="lv">L4 元婴</span>
+          <span class="lv">L5 化神</span>
+          <span class="lv">L6 炼虚</span>
+          <span class="lv">L7 合体</span>
+          <span class="lv">L8 大乘</span>
+          <span class="lv">L9 真仙</span>
+          <span class="lv">L10 金仙</span>
+          <span class="lv">L11 太乙</span>
+          <span class="lv">L12 大罗（传说）</span>
+          <span class="lv">L13 道祖（传说）</span>
+        </div>
+        <div class="row-out">境界卡长这样：<b>Lx.x · 真仙境后期</b>，下面跟三线分数、差哪几个条件、破境功课 3 件事。</div>
+        <p class="row-note">收入这件事只问「有没有真的靠 AI 赚到过钱」，<b>不问金额、不要转账截图、不看收款记录</b>，报告里也不写数字。境界名借用修仙小说的通用说法；L1～L6 与姜胡说的 7 层同名，两边出处都写清。</p>
+      </article>
+
+    </div>
+
+    <div class="illus">
+      <div class="illus-cap">三档和总评怎么配合（示意图）</div>
+      <svg viewBox="0 0 320 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="白银、黄金、钻石三条线汇合到修仙十三境总评的示意图">
+        <rect x="6" y="4" width="308" height="38" rx="9" fill="#e9eef2"/>
+        <text x="20" y="23" font-size="15" font-weight="700" fill="#4b6172">白银 · 知识库线</text>
+        <text x="20" y="38" font-size="12.5" fill="#4b6172">你攒下了什么</text>
+        <rect x="6" y="48" width="308" height="38" rx="9" fill="#fdf0d8"/>
+        <text x="20" y="67" font-size="15" font-weight="700" fill="#8a5a00">黄金 · Agent 体系线</text>
+        <text x="20" y="82" font-size="12.5" fill="#8a5a00">你不在时 AI 能干多少</text>
+        <rect x="6" y="92" width="308" height="38" rx="9" fill="#e2f1fa"/>
+        <text x="20" y="111" font-size="15" font-weight="700" fill="#0d5f8a">钻石 · 变现闭环线</text>
+        <text x="20" y="126" font-size="12.5" fill="#0d5f8a">哪几环不用你亲手做</text>
+        <path d="M160 132 V142" stroke="#b9c6d1" stroke-width="2"/>
+        <path d="M154 138 L160 146 L166 138 Z" fill="#b9c6d1"/>
+        <rect x="6" y="148" width="308" height="44" rx="9" fill="#eee9fa"/>
+        <text x="20" y="167" font-size="14.5" font-weight="700" fill="#5b3fa8">修仙十三境 · 总评</text>
+        <text x="20" y="184" font-size="12.5" fill="#5b3fa8">三条线 + 多模态协同 + 领域影响力</text>
+        <path d="M160 194 V204" stroke="#b9c6d1" stroke-width="2"/>
+        <path d="M154 200 L160 208 L166 200 Z" fill="#b9c6d1"/>
+        <rect x="6" y="210" width="308" height="40" rx="9" fill="#e6f6ee"/>
+        <text x="20" y="229" font-size="14" font-weight="700" fill="#16794c">第几境 + 差什么 + 先做哪 3 件事</text>
+        <text x="20" y="244" font-size="12" fill="#16794c">境界卡可截图发圈</text>
+      </svg>
+    </div>
+
+  </section>
+
+  <section class="card">
+    <h2>怎么打分（三档都是这个规矩）</h2>
+    <div class="rules">
+      <div class="rule"><i>1</i><span>每一级只有三种结果：✅ 已通关 / 🔄 进行中 / ❌ 还没到。上一级没过，下一级最多给 🔄，不会跳级夸你。</span></div>
+      <div class="rule"><i>2</i><span>每一级都要写出它在<b>你电脑上实际看到的证据</b>（命令、路径、数量）；查不到就写「没查到」，不猜、不客气地往高打。</span></div>
+      <div class="rule"><i>3</i><span>小数部分是「下一级的平均分」。比如整数到 L9，L10 的条件一半达标，就是 L9.5。</span></div>
+      <div class="rule"><i>4</i><span>它查不到的地方会问你，你答的标「自报」，和它查到的分开列，不混在一起。</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>三、一键复制，发给你的 AI</h2>
+    <p class="muted">先把 2～5 号文件放在这台电脑上，然后复制下面的开场话术发给 AI。Claude Code、Codex、Cursor、Kimi Code、Trae 这类能读文件、能跑命令的都能用。</p>
+
+    <div class="prompt-box" style="margin-bottom:12px">
+      <div class="prompt-top">
+        <span class="prompt-lbl">开场话术 · 先测白银档</span>
+        <button class="copy-btn" type="button">复制话术</button>
+      </div>
+      <div class="prompt-txt">我想做一次「AI 体系体检」。请先打开我电脑上的这个文件，把里面的要求读一遍：《2-发给你的AI-白银档体检提示词.md》。
+
+读完先别动手，用三句话说清你打算怎么查、要查哪些地方，等我回「开始」再动手。
+
+全程只读：不改、不删、不移动任何文件，不装任何东西。</div>
+    </div>
+
+    <div class="prompt-box" style="margin-bottom:12px">
+      <div class="prompt-top">
+        <span class="prompt-lbl">换档话术 · 测完一档再发</span>
+        <button class="copy-btn" type="button">复制话术</button>
+      </div>
+      <div class="prompt-txt">白银档测完了。接着做黄金档：请打开《3-发给你的AI-黄金档体检提示词.md》，读完先说你打算怎么查，等我回「开始」再动手。
+
+规矩和刚才一样，全程只读。查过的地方不用重复查。</div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-top">
+        <span class="prompt-lbl">总评话术 · 三条线都测完再发</span>
+        <button class="copy-btn" type="button">复制话术</button>
+      </div>
+      <div class="prompt-txt">三条线都测完了，现在做总评：请打开《5-发给你的AI-修仙十三境总评提示词.md》，把三档的结论合起来，算我在第几境、冲下一境差什么、先做哪 3 件事。
+
+已经查过的地方不用重复查。收入只问有没有，不聊金额、不看收款记录。</div>
+    </div>
+
+    <p class="muted" style="margin-top:12px">钻石档就把文件名换成 <code>4-发给你的AI-钻石档体检提示词.md</code>，其余照抄。如果你的 AI 是网页版聊天、打不开文件，把对应文件里代码框内的整段复制过去也一样能测，只是它看不到你电脑，分数会偏低。</p>
+  </section>
+
+  <section class="card">
+    <h2>四、体检时它会停下来问你什么，怎么答</h2>
+    <p class="muted">它只读电脑，云上和你平台后台的事它看不到，所以会问你几句。都是选择题，一句话就够。</p>
+    <div class="qa">
+      <div class="q-item">
+        <b>「你有云服务器 / 定时任务 / 后台在跑吗？」</b>
+        <p>答有或没有、大概几个，别贴登录信息。它会把这一类标成「自报」。</p>
+      </div>
+      <div class="q-item">
+        <b>「有没有靠 AI 真的赚到过钱？付款后要手动发货吗？」</b>
+        <p>只答「有 / 没有」和「手动 / 自动」。修仙总评不追问金额，也不看转账截图和收款记录。</p>
+      </div>
+      <div class="q-item">
+        <b>「有没有外部的人在用你的东西？」</b>
+        <p>学员、用户、开源使用者都算，答有或没有、大概是谁就行。这是「领域影响力」那一项的来源。</p>
+      </div>
+      <div class="q-item">
+        <b>「你的笔记库 / 项目都放在哪个目录？」</b>
+        <p>给个大概位置，让它自己去找；它会先列目录名再判断。不想让它看正文就直说「只列目录，别打开文件」。</p>
+      </div>
+      <div class="q-item">
+        <b>「这里查不到，算多少分？」</b>
+        <p>统一答「不清楚就算没查到，别往上猜」。宁可分数低一点，也别让它把没证据的东西写成通关。</p>
+      </div>
+    </div>
+
+    <div class="prompt-box" style="margin-top:12px">
+      <div class="prompt-top">
+        <span class="prompt-lbl">答不上来时，补这一句</span>
+        <button class="copy-btn" type="button">复制话术</button>
+      </div>
+      <div class="prompt-txt">你问到我不确定的地方，就写「不清楚 / 未核实」，不要替我猜，也不要往高了打。我口头回答的部分单独标「自报」，和你实际查到的东西分开写。</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>五、卡住了看这里</h2>
+    <div class="troubles">
+
+      <div class="t-item">
+        <b>卡点 1：它一直说「很好、很棒」，一个证据都没有</b>
+        <p>多半是你把提示词发给了网页版聊天 AI（手机 App、网页对话），它看不到你的电脑，只能顺着你说。换成能在这台电脑上读文件、跑命令的 AI：Claude Code、Codex、Cursor、Kimi Code、Trae 等，再发一次。</p>
+      </div>
+
+      <div class="t-item">
+        <b>卡点 2：它说「什么都没查到」，分数低得离谱</b>
+        <p>通常是它没找对地方，或者你的东西在另一台电脑、外置盘、云服务器上——本机确实查不到。把大概位置告诉它，让它先列目录再判断；真在别处的，按「自报」算。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">补位置的话术</span>
+            <button class="copy-btn" type="button">复制话术</button>
+          </div>
+          <div class="prompt-txt">别一次就下结论。我的笔记和项目大概放在这几个位置：（填个大致的目录名就行）。你先列目录结构、数一下文件，再按标准重新判一遍；只列目录，别打开正文。</div>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <b>卡点 3：四份文件一起丢进去，结果又乱又慢</b>
+        <p>一次只测一档：先白银，再黄金，再钻石，最后才发总评。总评会把三条线重查一遍，本来就慢，前面分档测过的结论正好拿来对照。要是它中途停了，跟它说「接着刚才那一步继续，别从头再来」。</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="foot">
+    全程只读：不改、不删、不装、不发网 · 密钥和私人文档正文一律不打开<br>
+    白银档 7 层框架出自知识博主姜胡说的「AI 知识库 7 层」；黄金、钻石两线与修仙境界规则为本套体检自有
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt = btn.closest('.prompt-box').querySelector('.prompt-txt').textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制话术';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

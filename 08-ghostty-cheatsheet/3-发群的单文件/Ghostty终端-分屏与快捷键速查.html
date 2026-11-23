@@ -1,0 +1,460 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Ghostty 快捷键速查 · macOS</title>
+<style>
+  :root{
+    --bg:#13141a;
+    --card:#1b1d25;
+    --card2:#22252f;
+    --line:#2e323e;
+    --fg:#e8eaf0;
+    --body:#cfd4e0;
+    --dim:#98a0b3;
+    --green:#7ee787;
+    --blue:#79c0ff;
+    --amber:#ffd479;
+    --red:#ff7b72;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    padding:32px 20px 56px;
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(126,231,135,.10), transparent 60%),
+      radial-gradient(700px 380px at 100% 0%, rgba(121,192,255,.08), transparent 60%),
+      var(--bg);
+    color:var(--fg);
+    font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  header{margin-bottom:28px}
+  h1{
+    margin:0 0 6px;
+    font-size:clamp(26px,4vw,38px);
+    letter-spacing:-.02em;
+    line-height:1.2;
+  }
+  h1 span{color:var(--green)}
+  .sub{margin:0;color:var(--dim);font-size:15px}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;
+  }
+  .pill{
+    font:600 12px/1 var(--mono);
+    color:var(--dim);
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+    padding:7px 10px;border-radius:999px;
+  }
+  .pill b{color:var(--fg);font-weight:600}
+
+  .layer{
+    display:grid;gap:12px;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    margin:22px 0 30px;
+  }
+  .layer div{
+    border:1px solid var(--line);
+    border-left:3px solid var(--blue);
+    background:linear-gradient(180deg,rgba(121,192,255,.06),transparent);
+    border-radius:10px;padding:14px 16px;
+  }
+  .layer b{display:block;font-size:15px;margin-bottom:4px}
+  .layer p{margin:0;color:var(--dim);font-size:13.5px}
+  .layer code{color:var(--green);font-family:var(--mono);font-size:12.5px}
+
+  .grid{
+    display:grid;gap:18px;
+    grid-template-columns:repeat(auto-fit,minmax(430px,1fr));
+    align-items:start;
+  }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+
+  section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 18px 8px;
+    break-inside:avoid;
+  }
+  section.hero{border-color:rgba(126,231,135,.35);box-shadow:0 0 0 1px rgba(126,231,135,.08) inset}
+  section.danger{border-color:rgba(255,123,114,.35)}
+  h2{
+    margin:0 0 12px;
+    font-size:15px;
+    letter-spacing:.02em;
+    display:flex;align-items:center;gap:8px;
+  }
+  h2 .n{
+    font:700 11px/1 var(--mono);
+    color:#111;
+    background:var(--green);
+    width:20px;height:20px;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+  }
+  .danger h2 .n{background:var(--red)}
+  h2 small{color:var(--dim);font-weight:400;font-size:12.5px;margin-left:auto;font-family:var(--mono)}
+
+  table{width:100%;border-collapse:collapse;margin-bottom:10px}
+  th,td{text-align:left;vertical-align:top;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.045)}
+  tr:last-child td{border-bottom:0}
+  th{display:none}
+  td.k{white-space:nowrap;width:1%;padding-right:16px}
+  td.d{font-size:13.5px;color:var(--body)}
+  td.d em{color:var(--dim);font-style:normal}
+  @media (max-width:520px){
+    body{padding:18px 12px 40px}
+    section{padding:14px 12px 6px;overflow-x:auto}
+    h2{flex-wrap:wrap}
+    td.k{white-space:normal;width:38%;padding-right:10px}
+    td.d{word-break:break-word}
+  }
+
+  kbd{
+    display:inline-block;
+    font:600 12.5px/1.5 var(--mono);
+    color:#f4f6fb;
+    background:linear-gradient(180deg,#313644,#262a35);
+    border:1px solid #3c4250;
+    border-bottom:2px solid #171a21;
+    border-radius:6px;
+    padding:2px 7px;
+    margin:1px 1px 1px 0;
+    box-shadow:0 1px 0 rgba(0,0,0,.35);
+    white-space:nowrap;
+  }
+  .sep{color:var(--dim);font-size:11px;margin:0 3px}
+  .cfg{
+    display:inline-block;font:600 10.5px/1 var(--mono);
+    color:var(--amber);border:1px solid rgba(255,212,121,.45);
+    border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:1px;
+  }
+  section.setup{border-color:rgba(255,212,121,.4);margin-bottom:18px}
+  .setup h2 .n{background:var(--amber)}
+  .setup .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  @media (max-width:900px){ .setup .cols{grid-template-columns:1fr} }
+  pre.conf{
+    margin:0 0 12px;padding:12px 14px;border-radius:9px;
+    background:#0e0f14;border:1px solid var(--line);
+    font:12.5px/1.65 var(--mono);color:var(--green);
+    white-space:pre-wrap;word-break:break-all;
+  }
+  pre.conf .c{color:var(--dim)}
+
+  section.top{border-color:rgba(126,231,135,.45);margin-bottom:18px;padding-bottom:16px;
+    background:linear-gradient(180deg,rgba(126,231,135,.07),transparent 70%),var(--card)}
+  .keys{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .key{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:12px 14px}
+  .key .kk{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin-bottom:6px}
+  .key .kk kbd{font-size:16px;padding:3px 10px}
+  .key b{display:block;font-size:15px;color:var(--fg)}
+  .key p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+  .key.warn{border-color:rgba(255,123,114,.45)}
+  .key.warn b{color:var(--red)}
+  .key.must{border-color:rgba(255,212,121,.5)}
+  .key p.fix{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,212,121,.35);color:var(--amber);font-size:12px}
+  .tip.must-tip{background:rgba(255,212,121,.07);border-color:rgba(255,212,121,.3)}
+  .tip.must-tip b{color:var(--amber)}
+  .later{margin:26px 0 12px;color:var(--dim);font-size:13px;display:flex;align-items:center;gap:10px}
+  .later::after{content:"";flex:1;border-top:1px dashed var(--line)}
+
+  .tip{
+    margin:0 0 14px;
+    padding:11px 13px;
+    font-size:13.5px;
+    color:var(--body);
+    background:rgba(126,231,135,.06);
+    border:1px solid rgba(126,231,135,.18);
+    border-radius:9px;
+  }
+  .tip b{color:var(--green)}
+  .danger .tip{background:rgba(255,123,114,.07);border-color:rgba(255,123,114,.22)}
+  .danger .tip b{color:var(--red)}
+
+  ol.flow{margin:0 0 14px;padding-left:22px;font-size:13.5px;color:var(--body)}
+  ol.flow li{margin:5px 0}
+  ol.flow code{font-family:var(--mono);color:var(--amber);font-size:12.5px;background:rgba(255,212,121,.08);padding:1px 5px;border-radius:4px}
+
+  .slogan{
+    margin:26px 0 0;
+    padding:20px 22px;
+    border-radius:14px;
+    border:1px dashed rgba(126,231,135,.35);
+    background:rgba(126,231,135,.05);
+    font-size:15px;line-height:1.9;
+  }
+  .slogan strong{color:var(--green);font-weight:600}
+
+  footer{
+    margin-top:26px;
+    color:var(--dim);
+    font-size:12.5px;
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    display:flex;flex-wrap:wrap;gap:6px 18px;
+  }
+
+  @media print{
+    :root{
+      --bg:#fff;--card:#fff;--card2:#fff;--line:#d5d8de;
+      --fg:#111;--body:#222;--dim:#5b6270;--green:#0a7f3f;--blue:#0b5fa5;
+      --amber:#8a5a00;--red:#b42318;
+    }
+    @page{size:A4;margin:11mm}
+    body{
+      background:#fff;color:#111;padding:0;
+      font-size:10.5px;line-height:1.55;
+    }
+    .wrap{max-width:none}
+    h1{font-size:20px;margin-bottom:2px}
+    .sub{font-size:11px}
+    .meta{margin-top:8px}
+    .pill{font-size:9.5px;border-color:#ccc;padding:4px 7px;background:#f6f7f9}
+    .layer{margin:10px 0 14px;gap:8px;grid-template-columns:repeat(3,1fr)}
+    .layer div{padding:8px 10px;border-radius:7px;background:#f7f8fa;border-color:#ddd}
+    .layer b{font-size:11px}
+    .layer p{font-size:10px}
+    .grid{display:block;column-count:2;column-gap:10px}
+    section{
+      padding:8px 10px 4px;border-radius:8px;background:#fff;
+      break-inside:avoid;margin:0 0 8px;
+      box-shadow:none;
+    }
+    h2{font-size:11px;margin-bottom:7px}
+    h2 .n{width:15px;height:15px;font-size:9px;border-radius:4px;color:#fff !important;background:#111 !important}
+    h2 small{font-size:9px}
+    td,th{padding:3.5px 0;border-color:#e6e8ec}
+    td.d{font-size:10px}
+    kbd{
+      font-size:9px;padding:1px 4px;border-radius:4px;
+      color:#111 !important;background:#f1f2f5 !important;
+      border:1px solid #c9ccd3 !important;border-bottom:2px solid #b4b8c1 !important;
+      box-shadow:none;
+    }
+    .tip{padding:5px 8px;margin:0 0 6px;font-size:10px;border-radius:6px;background:#f7f8fa;border-color:#ddd}
+    .cfg{font-size:8px;padding:1px 3px;color:#8a5a00;border-color:#d9b46a}
+    section.setup{margin-bottom:8px}
+    .setup h2 .n{background:#8a5a00 !important}
+    .setup .cols{grid-template-columns:1.1fr 1fr;gap:10px}
+    pre.conf{background:#f7f8fa;color:#111;border-color:#ddd;font-size:9px;padding:6px 8px;margin-bottom:6px}
+    ol.flow{font-size:10px;padding-left:16px}
+    ol.flow code{font-size:9.5px;background:#f1f2f5;color:#111}
+    .slogan{margin-top:8px;padding:8px 10px;font-size:10.5px;border-radius:8px;background:#f7f8fa;border-color:#bbb}
+    section.top{margin-bottom:10px;padding-bottom:9px;background:#fff;border:1.5px solid #0a7f3f}
+    .keys{grid-template-columns:repeat(4,1fr);gap:6px}
+    .key{padding:6px 8px;border-radius:6px;background:#f7f8fa;border-color:#ddd}
+    .key .kk{margin-bottom:3px}
+    .key .kk kbd{font-size:11px;padding:1px 6px}
+    .key b{font-size:11px}
+    .key p{font-size:9px}
+    .later{margin:8px 0 6px;font-size:10px}
+    .key.must{border-color:#d9b46a}
+    .key p.fix{font-size:8.5px;color:#8a5a00;border-color:#d9b46a;margin-top:4px;padding-top:4px}
+    .tip.must-tip{background:#fffaf0;border-color:#d9b46a}
+    .tip.must-tip b{color:#8a5a00}
+    .layer{display:none}
+    .grid section{break-inside:auto}
+    .grid tr,.grid .tip,.grid h2,.grid li{break-inside:avoid}
+    .grid h2{break-after:avoid}
+    .meta{margin-top:5px}
+    footer{margin-top:12px;font-size:9px;border-color:#ddd}
+  }
+</style>
+</head><body>
+<div class="wrap">
+
+  <header>
+    <h1>Ghostty <span>快捷键速查</span></h1>
+    <p class="sub">macOS · GPU 渲染输出快、观感最好 · 一个项目一个标签页，一个标签页里并排开 Claude Code / Kimi Code / Pi</p>
+    <div class="meta">
+      <span class="pill">版本 <b>1.4.0</b></span>
+      <span class="pill">默认键取自 <b>+list-keybinds --default</b></span>
+      <span class="pill"><span class="cfg" style="margin:0 4px 0 0">配置</span>/<span class="cfg" style="margin:0 4px">要改设置</span>= 要先改设置才能用</span>
+      <span class="pill">⌘ Command · ⌥ Option · ⌃ Control · ⇧ Shift</span>
+    </div>
+  </header>
+
+  <section class="top">
+    <h2><span class="n">★</span>每天都用的 7 个 <small>先背这一块，其他用到再查</small></h2>
+    <p class="tip must-tip"><b>标黄「要改设置」的两个，不改电脑设置按了没反应。</b>不会改？把整个压缩包发给你的 AI，说「照 2 号文档帮我把 Ghostty 和系统快捷键改好」，它会帮你改到满血。</p>
+    <div class="keys">
+      <div class="key"><div class="kk"><kbd>⌘</kbd><kbd>D</kbd></div><b>向右分屏</b><p>左边 Claude、右边 Kimi，新分屏还在同一个目录</p></div>
+      <div class="key must"><div class="kk"><kbd>⌘</kbd><kbd>`</kbd><span class="cfg">要改设置</span></div><b>切换窗口</b><p>` 是 Esc 下面那个键；⌘⇧` 反着切</p><p class="fix">要改两处：① Ghostty 加第 0 节配置；② Mac「系统设置 → 键盘 → 键盘快捷键 → 键盘 → 将焦点移到下一个窗口」必须是 ⌘`，被改成别的键就改回来</p></div>
+      <div class="key"><div class="kk"><kbd>⌘</kbd><kbd>T</kbd></div><b>新开标签页</b><p>一个项目一个标签页</p></div>
+      <div class="key warn"><div class="kk"><kbd>⌘</kbd><kbd>W</kbd></div><b>关闭当前这一块</b><p>只关一块分屏，不是关窗口；关整个标签页用 ⌘⌥W</p></div>
+      <div class="key"><div class="kk"><kbd>⌘</kbd><kbd>N</kbd></div><b>新开窗口</b><p>要和别的项目分开放时用</p></div>
+      <div class="key"><div class="kk"><kbd>⌘</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>…</div><b>直接跳到第 n 个标签页</b><p>⌘1～⌘8；⌘9 回到上一个用过的</p></div>
+      <div class="key must"><div class="kk"><kbd>⌘</kbd><kbd>↑</kbd><span class="sep">/</span><kbd>⌘</kbd><kbd>↓</kbd><span class="cfg">要改设置</span></div><b>上一个 / 下一个标签页</b><p>挨着的标签页之间来回切</p><p class="fix">Ghostty 出厂时这俩键是「跳到上一条命令」，不改配置按了不会切标签，必须先加第 0 节配置</p></div>
+    </div>
+  </section>
+
+  <div class="layer">
+    <div>
+      <b>① 窗口 Window</b>
+      <p>一个 macOS 窗口。<code>⌘N</code> 新建，可以被系统平铺到屏幕左/右半边。</p>
+    </div>
+    <div>
+      <b>② 标签页 Tab</b>
+      <p>窗口里的一组会话，最适合「一个项目一个 tab」。<code>⌘T</code> 新建，继承当前目录。</p>
+    </div>
+    <div>
+      <b>③ 分屏 Split</b>
+      <p>同一个 tab 里切格子，最适合「左边 Claude、右边 Kimi」。<code>⌘D</code> 右分，<code>⌘⇧D</code> 下分。</p>
+    </div>
+  </div>
+
+  <section class="setup">
+    <h2><span class="n">0</span>先装 4 行配置 <small>一次就好，装完才是满血</small></h2>
+    <div class="cols">
+      <div>
+<pre class="conf"><span class="c"># 窗口之间切换（像 VS Code）</span>
+keybind = cmd+grave_accent=goto_window:next
+keybind = cmd+shift+grave_accent=goto_window:previous
+
+<span class="c"># 标签页之间切换（和系统终端一样）</span>
+keybind = cmd+arrow_up=previous_tab
+keybind = cmd+arrow_down=next_tab</pre>
+      </div>
+      <div>
+        <ol class="flow">
+          <li>在 Ghostty 里按 <kbd>⌘</kbd><kbd>,</kbd>，打开配置文件</li>
+          <li>把左边 4 行贴到文件最后（文件里已经有的那行就不用再贴），保存</li>
+          <li>按 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>,</kbd> 重载配置（不行就 <kbd>⌘</kbd><kbd>Q</kbd> 退出重开）</li>
+          <li>开两个标签页试 <kbd>⌘</kbd><kbd>↑</kbd><kbd>↓</kbd>，开两个窗口试 <kbd>⌘</kbd><kbd>`</kbd></li>
+        </ol>
+        <p class="tip"><b>可选：中文粗体看不出来？</b>Ghostty 的粗体默认只是字变粗、不变色，中文几乎分不出。再贴一行 <code>bold-color = #ffb86c</code>，所有粗体变成橙黄色，AI 回复里的重点一眼就能看到。颜色可换，不想要删掉这行就行。</p>
+        <p class="tip"><b>搭配 Pi 满血补丁（2 步）：</b>① 追加一行 <code>keybind = alt+backspace=text:\x1b\x7f</code>（修 <em>Option+Backspace</em> 整词删除失效）；② 检查删掉老版 Claude Code 留下的 <code>keybind = shift+enter=text:\n</code>（否则 Pi 会把换行误认成 <em>Ctrl+J</em>）。</p>
+        <p class="tip"><b>⌘↑↓ 原来是干什么的：</b>默认是「跳到上一条/下一条命令」，加了配置后换成切标签，那个功能还在 <em>⌘⇧↑↓</em> 上。单按 ↑↓ 翻输入历史不受影响。</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="later">下面是完整版，用到再查</p>
+
+  <div class="grid">
+
+    <section class="hero">
+      <h2><span class="n">1</span>分屏 <small>全部分屏键</small></h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>D</kbd></td><td class="d">向右分屏</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>D</kbd></td><td class="d">向下分屏</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>[</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>]</kbd></td><td class="d">切到上一个 / 下一个分屏</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>↑↓←→</kbd></td><td class="d">按方向切分屏 <em>（分屏多了更好用）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌃</kbd><kbd>↑↓←→</kbd></td><td class="d">调整分屏大小，每次挪 10 格</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌃</kbd><kbd>=</kbd></td><td class="d">分屏等宽等高，调乱了一键复原</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>Enter</kbd></td><td class="d">当前分屏占满窗口，再按恢复 <em>（不影响其他分屏运行）</em></td></tr>
+        </tbody>
+      </table>
+      <p class="tip"><b>关键细节：</b>新分屏会自动继承当前分屏的工作目录。所以标准动作是 <em>cd 到项目目录 → ⌘D → 敲 claude</em>，不用再 cd 一次。</p>
+    </section>
+
+    <section>
+      <h2><span class="n">2</span>标签页 <small>一个项目一个 tab</small></h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>T</kbd></td><td class="d">新建标签页（继承当前目录）</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>↑</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>↓</kbd></td><td class="d">上一个 / 下一个标签页<span class="cfg">配置</span> <em>（最顺手，和系统终端一样）</em></td></tr>
+          <tr><td class="k"><kbd>⌃</kbd><kbd>Tab</kbd> <span class="sep">/</span> <kbd>⌃</kbd><kbd>⇧</kbd><kbd>Tab</kbd></td><td class="d">下一个 / 上一个标签页 <em>（自带，不用配置）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>]</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>[</kbd></td><td class="d">同上，另一套绑定</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>1</kbd> … <kbd>⌘</kbd><kbd>8</kbd></td><td class="d">跳到第 n 个标签页</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>9</kbd></td><td class="d">回到上一个用过的标签页 <em>（两个 tab 反复横跳）</em></td></tr>
+        </tbody>
+      </table>
+      <p class="tip"><b>标签页不能改名：</b>所以用位置记它——第 1 个放当前主项目，第 2～4 个放常驻的 agent，靠 <em>⌘1～⌘4</em> 盲跳，比来回点鼠标快得多。</p>
+    </section>
+
+    <section class="danger">
+      <h2><span class="n">3</span>关闭 <small>最容易误关</small></h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>W</kbd></td><td class="d">关闭<strong>当前这一块分屏</strong></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>W</kbd></td><td class="d">关闭<strong>整个标签页</strong>（连里面的分屏一起）</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>W</kbd></td><td class="d">关闭<strong>整个窗口</strong></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>W</kbd></td><td class="d">关闭所有窗口</td></tr>
+        </tbody>
+      </table>
+      <p class="tip"><b>注意：</b>⌘W 在 Ghostty 里只关一块分屏，和 Terminal.app 的习惯不一样。想关整个 tab 用 <em>⌘⌥W</em>，别手快把并排的那半也关掉。</p>
+    </section>
+
+    <section>
+      <h2><span class="n">4</span>窗口与全屏</h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>N</kbd></td><td class="d">新建窗口</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>`</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>`</kbd></td><td class="d">下一个 / 上一个窗口<span class="cfg">配置</span> <em>（` 是 Esc 下面那个键）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>Enter</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⌃</kbd><kbd>F</kbd></td><td class="d">全屏 / 退出全屏</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>Q</kbd></td><td class="d">退出 Ghostty</td></tr>
+        </tbody>
+      </table>
+      <p class="tip"><b>⌘` 没反应：</b>先切到英文输入法（中文下 ` 会变成「·」）；还不行，去「系统设置 → 键盘 → 键盘快捷键 → 键盘 → 将焦点移到下一个窗口」，看是不是被改成了别的键，改回 ⌘`。</p>
+      <p class="tip"><b>和 Terminal.app 并排用：</b>按住窗口左上角绿色按钮 → 选「移到屏幕左侧 / 右侧」，或把窗口拖到屏幕边缘。不过日常优先用 Ghostty 内部分屏，切换更快。</p>
+    </section>
+
+    <section>
+      <h2><span class="n">5</span>滚动 · 搜索 · 选择</h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>↑</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>↓</kbd></td><td class="d">跳到上一条 / 下一条命令提示符 <em>（翻长输出神器；加了配置后 ⌘↑/⌘↓ 归切标签页）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>PgUp</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>PgDn</kbd></td><td class="d">上一页 / 下一页（笔记本：<kbd>⌘</kbd><kbd>Fn</kbd><kbd>↑</kbd>）</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>F</kbd></td><td class="d">查找</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>E</kbd></td><td class="d">直接搜选中的文字 <em>（选中报错就能搜）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>G</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd></td><td class="d">下一个 / 上一个匹配</td></tr>
+          <tr><td class="k"><kbd>Esc</kbd></td><td class="d">结束搜索</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>K</kbd></td><td class="d">清屏（只清可视区，不动 shell）</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>C</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>V</kbd></td><td class="d">复制 / 粘贴 · <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd> 用选中内容粘贴</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>Z</kbd> <span class="sep">/</span> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd></td><td class="d">撤销 / 重做</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">6</span>配置与面板</h2>
+      <table>
+        <tbody>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>,</kbd></td><td class="d">打开配置文件 <em>（新装的在 ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty）</em></td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>,</kbd></td><td class="d">重载配置，改完不用重启</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd></td><td class="d">命令面板，忘了快捷键就搜动作名</td></tr>
+          <tr><td class="k"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>I</kbd></td><td class="d">内置检查器（排错用，一般不碰）</td></tr>
+        </tbody>
+      </table>
+      <p class="tip"><b>配置是纯文本：</b>一行一条 <em>keybind = 键位=动作</em>，改完按 <em>⌘⇧,</em> 立即生效。想改某个快捷键，先用 <em>ghostty +list-actions</em> 查动作名。</p>
+      <p class="tip"><b>快速终端默认没有快捷键：</b>想要下拉式终端，在配置里加一行 <em>keybind = global:cmd+shift+space=toggle_quick_terminal</em>；首次使用要去「系统设置 → 隐私与安全性 → 辅助功能」给 Ghostty 授权。</p>
+    </section>
+
+    <section>
+      <h2><span class="n">7</span>日常动线 <small>照着练一遍</small></h2>
+      <ol class="flow">
+        <li><kbd>⌘</kbd><kbd>T</kbd> 新建标签页 = 这个项目</li>
+        <li>敲 <code>cd ~/项目目录</code></li>
+        <li><kbd>⌘</kbd><kbd>D</kbd> 右侧分屏 → 敲 <code>claude</code></li>
+        <li><kbd>⌘</kbd><kbd>[</kbd> 切回左边 → 敲 <code>kimi</code></li>
+        <li><kbd>⌘</kbd><kbd>[</kbd> <kbd>⌘</kbd><kbd>]</kbd> 来回切；专注一边就 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Enter</kbd></li>
+        <li>收工：<kbd>⌘</kbd><kbd>W</kbd> 关分屏，<kbd>⌘</kbd><kbd>⌥</kbd><kbd>W</kbd> 关整个项目的 tab</li>
+      </ol>
+      <p class="tip"><b>别越开越乱：</b>一个 tab 超过三个分屏就该新开 tab；临时看日志的分屏，看完立刻 <em>⌘W</em> 关掉。</p>
+    </section>
+
+  </div>
+
+  <p class="slogan">
+    <strong>⌘D</strong> 右分屏 · <strong>⌘`</strong> 换窗口 · <strong>⌘T</strong> 开标签 ·
+    <strong>⌘W</strong> 关一块 · <strong>⌘N</strong> 开窗口 · <strong>⌘1 ⌘2 ⌘3</strong> 跳标签 ·
+    <strong>⌘↑ ⌘↓</strong> 换标签
+  </p>
+
+  <footer>
+    <span>Ghostty 1.4.0 · macOS</span>
+    <span>默认键取自 <code>ghostty +list-keybinds --default</code>，标「配置」的来自第 0 节那 4 行；自己改过的以自己的为准</span>
+    <span>整理日期 2026-11-21</span>
+    <span>要纸质版：浏览器里 ⌘P 打印，A4 纵向会自动切成两栏</span>
+  </footer>
+
+</div>
+
+</body></html>

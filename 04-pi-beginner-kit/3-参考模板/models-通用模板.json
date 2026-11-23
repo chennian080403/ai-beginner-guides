@@ -1,0 +1,34 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "my-proxy": {
+      "baseUrl": "https://你的中转或反代地址/v1",
+      "api": "openai-completions",
+      "apiKey": "你的API密钥",
+      "models": [
+        {
+          "id": "模型ID-例如-gpt-5.4-或-claude-sonnet-4-6",
+          "name": "显示名称",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 200000,
+          "maxTokens": 16384
+        }
+      ]
+    },
+    "ollama": {
+      "baseUrl": "http://localhost:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "models": [
+        {
+          "id": "qwen2.5-coder:7b",
+          "name": "本地 Qwen2.5 Coder 7B",
+          "input": ["text"],
+          "contextWindow": 32768,
+          "maxTokens": 8192
+        }
+      ]
+    }
+  }
+}
